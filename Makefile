@@ -1,14 +1,17 @@
 APP := .build/SpotLite.app
 
 .PHONY: build install
-build:
+build: assets/brand/app-icon-macos.icns
 	mkdir -p $(APP)/Contents/MacOS $(APP)/Contents/Resources
 	plutil -lint Info.plist
 	swiftc main.swift Search.swift -o $(APP)/Contents/MacOS/SpotLite
 	cp Info.plist $(APP)/Contents/
-	cp main.swift Search.swift $(APP)/Contents/Resources/
+	cp main.swift Search.swift assets/brand/app-icon-macos.icns $(APP)/Contents/Resources/
 	codesign --force --sign - $(APP)
 	codesign --verify --strict $(APP)
+
+assets/brand/app-icon-macos.icns: assets/brand/logo.png Scripts/build-icon.sh
+	bash Scripts/build-icon.sh
 
 install: build
 	bash Scripts/install.sh

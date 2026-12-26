@@ -28,6 +28,11 @@ app="$HOME/Applications/SpotLite.app"
 agent="$HOME/Library/LaunchAgents/local.spotlite.plist"
 bash Scripts/install.sh
 codesign --verify --strict "$app"
+icon=$(plutil -extract CFBundleIconFile raw "$app/Contents/Info.plist")
+cmp "assets/brand/app-icon-macos.icns" "$app/Contents/Resources/$icon"
+iconutil -c iconset "$app/Contents/Resources/$icon" -o "$sandbox/installed.iconset"
+test -s "$sandbox/installed.iconset/icon_16x16.png"
+test -s "$sandbox/installed.iconset/icon_512x512@2x.png"
 test -f "$HOME/loaded"
 test "$(plutil -extract ProgramArguments.2 raw "$agent")" = "$app"
 touch "$app/old-version"

@@ -1,4 +1,4 @@
-# SpotLite
+# <img src="assets/brand/logo.png" width="48" height="48" alt="" align="absmiddle"> SpotLite
 
 Ever searched for a file you can see right in front of you, only for Finder to come up empty? We built SpotLite after repeated Spotlight index rebuilds still missed files on an external drive. Press ⌘F in Finder to search filenames directly in the current folder, without relying on Spotlight’s index.
 

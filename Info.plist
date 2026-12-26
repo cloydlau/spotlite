@@ -6,6 +6,8 @@
 	<string>SpotLite</string>
 	<key>CFBundleExecutable</key>
 	<string>SpotLite</string>
+	<key>CFBundleIconFile</key>
+	<string>app-icon-macos.icns</string>
 	<key>CFBundleIdentifier</key>
 	<string>local.spotlite</string>
 	<key>CFBundleName</key>
