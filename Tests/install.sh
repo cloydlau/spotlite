@@ -1,0 +1,42 @@
+#!/bin/bash
+# Run from a built checkout. Isolate login and process checks from the real desktop.
+set -euo pipefail
+sandbox=$(mktemp -d)
+trap 'rm -rf "$sandbox"' EXIT
+export HOME="$sandbox/测试 User"
+mkdir -p "$HOME" "$sandbox/bin"
+export PATH="$sandbox/bin:$PATH"
+cat > "$sandbox/bin/launchctl" <<'SH'
+#!/bin/bash
+case "$1" in
+    print-disabled) exit 0 ;;
+    print) [[ "$2" == "gui/$UID" || -f "$HOME/loaded" ]] ;;
+    bootout) rm -f "$HOME/loaded" ;;
+    bootstrap)
+        if [[ -f "$HOME/fail-once" ]]; then rm "$HOME/fail-once"; exit 1; fi
+        [[ $(plutil -extract ProgramArguments.2 raw "$3") == "$HOME/Applications/SpotLite.app" ]] || exit 1
+        touch "$HOME/loaded" ;;
+    *) exit 1 ;;
+esac
+SH
+cat > "$sandbox/bin/ps" <<'SH'
+#!/bin/bash
+if [[ -f "$HOME/loaded" ]]; then echo "123 $HOME/Applications/SpotLite.app/Contents/MacOS/SpotLite"; fi
+SH
+chmod +x "$sandbox/bin/"*
+app="$HOME/Applications/SpotLite.app"
+agent="$HOME/Library/LaunchAgents/local.spotlite.plist"
+bash Scripts/install.sh
+codesign --verify --strict "$app"
+test -f "$HOME/loaded"
+test "$(plutil -extract ProgramArguments.2 raw "$agent")" = "$app"
+touch "$app/old-version"
+bash Scripts/install.sh
+test ! -e "$app/old-version"
+touch "$app/keep-on-failure"
+touch "$HOME/fail-once"
+if bash Scripts/install.sh; then exit 1; fi
+test -f "$app/keep-on-failure"
+test -f "$HOME/loaded"
+plutil -lint "$agent"
+echo "Installation, update and rollback checks passed."

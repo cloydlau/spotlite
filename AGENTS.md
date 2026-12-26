@@ -1,5 +1,14 @@
 # Agent notes
 
+## 在新 Mac 上安装 SpotLite
+
+用户要求安装或更新时，直接执行以下流程。安装仅使用本仓库和 macOS 自带工具、Xcode 命令行工具。下方共享开发约定仅适用于修改代码，单独克隆本仓库即可安装。
+
+1. 确认在目标用户的 Mac 图形登录会话中操作。检查 `xcrun --find swiftc` 和 `xcrun --sdk macosx --show-sdk-path`。缺少工具时运行 `xcode-select --install`，等用户完成系统安装后继续。
+2. 在仓库根目录运行 `make install`。如果连 make 都不可用，先完成上一步。使用当前用户，避免 sudo。脚本会替换本机已安装的 SpotLite 并重启它。无需手工修改 plist、安装 Node.js 或克隆其他仓库。
+3. 确认安装命令成功，使用 README 中的命令检查签名、进程和登录启动项。若系统弹窗要求自动化或文件访问权限，由用户在系统窗口中决定。记录快捷键是否已实际验证。前台操作遵循用户授权。
+4. 更新沿用同一命令。故障定位及卸载见 [README](README.md#安装)。
+
 <!-- calmmit:agents:start sha256=999991842f72e6a33393720385570fa40538f51681837806ddaa2efc93322644 -->
 
 ## Calmmit 约定引用

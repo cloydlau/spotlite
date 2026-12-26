@@ -1,19 +1,53 @@
 # SpotLite
 
+Ever searched for a file you can see right in front of you, only for Finder to come up empty? We built SpotLite after repeated Spotlight index rebuilds still missed files on an external drive. Press ⌘F in Finder to search filenames directly in the current folder, without relying on Spotlight’s index.
+
 在访达里按 ⌘F，输入文件名片段并回车。普通目录搜索当前层的可见文件，“最近使用”按访达当前列表搜索。结果面板随窗口移动和缩放，支持定位和打开文件。按 Esc 关闭面板。
 
-## 构建
+## 安装
 
-在安装了 Xcode 命令行工具的 Mac 上运行 `make`。生成的应用位于 `.build/SpotLite.app`，使用本地临时签名。构建完成后可用 `codesign --verify --strict .build/SpotLite.app` 复核。
+在 Mac 上登录要使用 SpotLite 的账户。首次安装需要 Xcode 命令行工具，若还没装，先执行 `xcode-select --install` 并等安装完成。
 
-## 本机部署
+```sh
+git clone https://github.com/cloydlau/spotlite.git
+cd spotlite
+make install
+```
 
-源码以仓库中的 `main.swift` 和 `Search.swift` 为准。安装位置为 `~/Applications/SpotLite.app`，应用包里的源码是构建时的副本。更新时先退出运行中的 SpotLite，再用构建产物替换应用并启动。macOS 可能要求重新授权控制访达和访问外置盘。
+已经克隆过的用户直接在仓库根目录运行 `make install`。也可以把下面这句话发给 AI：
 
-登录启动配置位于 `~/Library/LaunchAgents/local.spotlite.plist`。在新机器部署时，将 `local.spotlite.plist.in` 中的 `@APP_PATH@` 换成应用的绝对路径，保存到上述位置。登录时系统会通过 open -g 在后台启动应用。
+> 请按 AGENTS.md 在当前 Mac 上安装 SpotLite，检查后台进程和登录启动项，并告诉我如何验证 ⌘F。
 
-## Calmmit
+安装会编译并本地签名，将应用放进 `~/Applications/SpotLite.app`，生成并加载 `~/Library/LaunchAgents/local.spotlite.plist`，立即在后台启动。全程使用当前账户。更新时再次运行 `make install` 会退出旧进程并替换应用，当前搜索面板会关闭。
 
-使用相邻的 `../calmmit` 工作树，也可以用 `CALMMIT_PATH` 指定本地路径。需要 Node.js。
+### 首次使用和验证
+
+在访达中打开一个文件夹，按 ⌘F，输入一个已知文件名片段并回车。确认面板列出预期文件。第一次使用或重新签名后，macOS 可能会请求控制访达、访问外置盘等权限，请在系统弹窗中允许所需访问。若曾拒绝，可在「系统设置 → 隐私与安全性 → 自动化」中检查 SpotLite 对访达的权限，在「文件与文件夹」中检查外置盘访问权限。
+
+SpotLite 在后台运行，程序坞中没有常驻图标。用下面三条命令分别核对应用签名、进程路径和登录启动项：
+
+```sh
+codesign --verify --strict "$HOME/Applications/SpotLite.app"
+pgrep -fl '/SpotLite.app/Contents/MacOS/SpotLite$'
+launchctl print "gui/$(id -u)/local.spotlite"
+```
+
+签名验证成功时通常没有输出。登录任务通过 `open -g` 启动应用后就会退出，因此任务显示 `not running` 时，以进程路径判断应用是否运行。若快捷键仍触发访达自带搜索，请检查是否有其他工具占用 ⌘F。
+
+### 卸载
+
+```sh
+launchctl bootout "gui/$(id -u)/local.spotlite"
+```
+
+在「活动监视器」中退出 SpotLite，再用访达将上述应用和登录启动项移到废纸篓。
+
+## 开发
+
+`make build` 只构建到 `.build/SpotLite.app`。源码为 `main.swift` 和 `Search.swift`，登录启动模板为 `local.spotlite.plist.in`。运行 `make test` 验证文件名匹配和面板布局。`make test-install` 在临时用户目录模拟登录服务和进程，验证安装、升级与失败回退。
+
+### 维护者检查与提交
+
+仅维护者的检查与提交流程使用相邻的 `../calmmit` 工作树，也可以用 `CALMMIT_PATH` 指定本地路径。需要 Node.js。
 运行 `make check` 检查脚本、配置、测试、构建和敏感信息。单独运行测试用 `make test`。
 用 `node Scripts/calmmit.mjs commit -m "提交说明"` 执行检查并自动解析模型署名。本地提交默认关闭推送。
