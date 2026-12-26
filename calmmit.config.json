@@ -58,7 +58,7 @@
     "allowConfiguredModel": false
   },
   "commit": {
-    "push": false,
+    "push": true,
     "split": false,
     "language": "en"
   }

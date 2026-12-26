@@ -50,4 +50,4 @@ launchctl bootout "gui/$(id -u)/local.spotlite"
 
 仅维护者的检查与提交流程使用相邻的 `../calmmit` 工作树，也可以用 `CALMMIT_PATH` 指定本地路径。需要 Node.js。
 运行 `make check` 检查脚本、配置、测试、构建和敏感信息。单独运行测试用 `make test`。
-用 `node Scripts/calmmit.mjs commit -m "提交说明"` 执行检查并自动解析模型署名。本地提交默认关闭推送。
+用 `node Scripts/calmmit.mjs commit -m "提交说明"` 执行检查并自动解析模型署名。提交和推送前检查通过后，Calmmit 会自动推送到远端。
