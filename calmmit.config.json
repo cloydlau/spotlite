@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "platforms": {
+    "macos": "active"
+  },
+  "library": "../calmmit",
+  "preset": "custom",
+  "steps": {
+    "lint": true,
+    "tests": true,
+    "build": true,
+    "secrets": true
+  },
+  "commands": {
+    "lint": [
+      [
+        "node",
+        "--check",
+        "Scripts/calmmit.mjs"
+      ],
+      [
+        "plutil",
+        "-lint",
+        "Info.plist",
+        "local.spotlite.plist.in"
+      ]
+    ],
+    "tests": [
+      "make",
+      "test"
+    ],
+    "build": [
+      "make",
+      "build"
+    ]
+  },
+  "profiles": {
+    "check": [
+      "lint",
+      "tests",
+      "build",
+      "secrets"
+    ],
+    "commit": [
+      "lint",
+      "tests",
+      "build",
+      "secrets"
+    ],
+    "push": [
+      "lint",
+      "tests",
+      "build",
+      "secrets"
+    ]
+  },
+  "identity": {
+    "allowConfiguredModel": false
+  },
+  "commit": {
+    "push": false,
+    "split": false,
+    "language": "en"
+  }
+}
