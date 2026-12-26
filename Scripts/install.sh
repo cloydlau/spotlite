@@ -39,7 +39,7 @@ stage=$(mktemp -d "$HOME/Applications/.spotlite.XXXXXXXX")
 trap 'rm -rf "$stage"' EXIT
 ditto .build/SpotLite.app "$stage/SpotLite.app"
 codesign --verify --strict "$stage/SpotLite.app"
-plutil -replace ProgramArguments.2 -string "$app" -o "$stage/agent.plist" local.spotlite.plist.in
+plutil -insert ProgramArguments.2 -string "$app" -o "$stage/agent.plist" local.spotlite.plist.in
 plutil -lint "$stage/agent.plist"
 loaded=0
 if launchctl print "$domain/$label" >/dev/null 2>&1; then

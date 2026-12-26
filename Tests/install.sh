@@ -34,6 +34,7 @@ iconutil -c iconset "$app/Contents/Resources/$icon" -o "$sandbox/installed.icons
 test -s "$sandbox/installed.iconset/icon_16x16.png"
 test -s "$sandbox/installed.iconset/icon_512x512@2x.png"
 test -f "$HOME/loaded"
+test "$(plutil -extract ProgramArguments raw "$agent")" = 3
 test "$(plutil -extract ProgramArguments.2 raw "$agent")" = "$app"
 touch "$app/old-version"
 bash Scripts/install.sh
