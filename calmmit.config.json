@@ -64,7 +64,7 @@
   },
   "dev": {
     "enabled": true,
-    "themeColor": "#FFD43B",
+    "themeColor": "#269AFF",
     "command": {
       "command": "node",
       "args": [
