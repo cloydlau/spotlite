@@ -51,3 +51,5 @@ launchctl bootout "gui/$(id -u)/local.spotlite"
 仅维护者的检查与提交流程使用相邻的 `../calmmit` 工作树，也可以用 `CALMMIT_PATH` 指定本地路径。需要 Node.js。
 运行 `make check` 检查脚本、配置、测试、构建和敏感信息。单独运行测试用 `make test`。
 用 `node Scripts/calmmit.mjs commit -m "提交说明"` 执行检查并自动解析模型署名。提交和推送前检查通过后，Calmmit 会自动推送到远端。
+
+聚合开发面板启用后，`spotlite` 使用共享监听器检查、提交并推送变更，`spotlite:mac` 显示本机应用启动情况。也可在仓库根目录单独运行 `node Scripts/calmmit.mjs watch`。需要更新已安装的应用时运行 `make install`。

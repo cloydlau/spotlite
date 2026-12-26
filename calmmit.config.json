@@ -61,5 +61,26 @@
     "push": true,
     "split": false,
     "language": "en"
+  },
+  "dev": {
+    "enabled": true,
+    "command": {
+      "command": "node",
+      "args": [
+        "Scripts/calmmit.mjs",
+        "watch"
+      ],
+      "platform": "macos"
+    },
+    "update": false,
+    "swiftPlatforms": [
+      "macos"
+    ],
+    "activity": [
+      {
+        "kind": "mac-app",
+        "executable": "~/Applications/SpotLite.app/Contents/MacOS/SpotLite"
+      }
+    ]
   }
 }
