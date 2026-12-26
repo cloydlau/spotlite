@@ -16,7 +16,7 @@ make install
 
 已经克隆过的用户直接在仓库根目录运行 `make install`。也可以把下面这句话发给 AI：
 
-> 请按 AGENTS.md 在当前 Mac 上安装 SpotLite，检查后台进程和登录启动项，并告诉我如何验证 ⌘F。
+> 帮我安装 SpotLite。
 
 安装会编译并本地签名，将应用放进 `~/Applications/SpotLite.app`，生成并加载 `~/Library/LaunchAgents/local.spotlite.plist`，立即在后台启动。全程使用当前账户。更新时再次运行 `make install` 会退出旧进程并替换应用，当前搜索面板会关闭。
 
