@@ -4,7 +4,7 @@ cd "$(dirname "$0")/.."
 
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
-icons="$work/SpotLite.iconset"
+icons="$work/Spotlite.iconset"
 mkdir "$icons"
 for size in 16 32 128 256 512; do
     name="$icons/icon_${size}x${size}"

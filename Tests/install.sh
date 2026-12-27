@@ -14,20 +14,24 @@ case "$1" in
     bootout) rm -f "$HOME/loaded" ;;
     bootstrap)
         if [[ -f "$HOME/fail-once" ]]; then rm "$HOME/fail-once"; exit 1; fi
-        [[ $(plutil -extract ProgramArguments.2 raw "$3") == "$HOME/Applications/SpotLite.app" ]] || exit 1
+        [[ $(plutil -extract ProgramArguments.2 raw "$3") == "$HOME/Applications/Spotlite.app" ]] || exit 1
         touch "$HOME/loaded" ;;
     *) exit 1 ;;
 esac
 SH
 cat > "$sandbox/bin/ps" <<'SH'
 #!/bin/bash
-if [[ -f "$HOME/loaded" ]]; then echo "123 $HOME/Applications/SpotLite.app/Contents/MacOS/SpotLite"; fi
+if [[ -f "$HOME/loaded" ]]; then echo "123 $HOME/Applications/Spotlite.app/Contents/MacOS/Spotlite"; fi
 SH
 chmod +x "$sandbox/bin/"*
-app="$HOME/Applications/SpotLite.app"
+app="$HOME/Applications/Spotlite.app"
 agent="$HOME/Library/LaunchAgents/local.spotlite.plist"
 bash Scripts/install.sh
 codesign --verify --strict "$app"
+for key in CFBundleName CFBundleDisplayName CFBundleExecutable; do
+    test "$(plutil -extract "$key" raw "$app/Contents/Info.plist")" = Spotlite
+done
+test -x "$app/Contents/MacOS/Spotlite"
 icon=$(plutil -extract CFBundleIconFile raw "$app/Contents/Info.plist")
 cmp "assets/brand/app-icon-macos.icns" "$app/Contents/Resources/$icon"
 iconutil -c iconset "$app/Contents/Resources/$icon" -o "$sandbox/installed.iconset"
@@ -36,9 +40,12 @@ test -s "$sandbox/installed.iconset/icon_512x512@2x.png"
 test -f "$HOME/loaded"
 test "$(plutil -extract ProgramArguments raw "$agent")" = 3
 test "$(plutil -extract ProgramArguments.2 raw "$agent")" = "$app"
-touch "$app/old-version"
+# Simulate an upgrade from the previous case-preserving bundle name.
+mv "$app" "$HOME/Applications/SpotLite.app"
+touch "$HOME/Applications/SpotLite.app/old-version"
 bash Scripts/install.sh
 test ! -e "$app/old-version"
+test "$(find "$HOME/Applications" -maxdepth 1 -iname 'spotlite.app' -print)" = "$app"
 touch "$app/keep-on-failure"
 touch "$HOME/fail-once"
 if bash Scripts/install.sh; then exit 1; fi

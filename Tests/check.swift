@@ -1,7 +1,7 @@
 import AppKit
 
 @main
-struct SpotLiteChecks {
+struct SpotliteChecks {
     static func main() throws {
         let fm = FileManager.default
         let folder = fm.temporaryDirectory.appendingPathComponent(UUID().uuidString)

@@ -80,7 +80,7 @@
     "activity": [
       {
         "kind": "mac-app",
-        "executable": "~/Applications/SpotLite.app/Contents/MacOS/SpotLite"
+        "executable": "~/Applications/Spotlite.app/Contents/MacOS/Spotlite"
       }
     ]
   }

@@ -1,10 +1,12 @@
-APP := .build/SpotLite.app
+APP := .build/Spotlite.app
 
 .PHONY: build install
 build: assets/brand/app-icon-macos.icns
+	# Recreate the bundle so case-insensitive volumes also pick up the new spelling.
+	rm -rf .build/Spotlite.app
 	mkdir -p $(APP)/Contents/MacOS $(APP)/Contents/Resources
 	plutil -lint Info.plist
-	swiftc main.swift Search.swift -o $(APP)/Contents/MacOS/SpotLite
+	swiftc main.swift Search.swift -o $(APP)/Contents/MacOS/Spotlite
 	cp Info.plist $(APP)/Contents/
 	cp main.swift Search.swift assets/brand/app-icon-macos.icns $(APP)/Contents/Resources/
 	codesign --force --sign - $(APP)

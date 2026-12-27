@@ -13,7 +13,7 @@ func updateShortcut() {
         let id = EventHotKeyID(signature: 0x46464E44, id: 1)
         let result = RegisterEventHotKey(UInt32(kVK_ANSI_F), UInt32(cmdKey), id,
                                          GetApplicationEventTarget(), 0, &hotKey)
-        if result != noErr { NSLog("SpotLite shortcut error %d", result) }
+        if result != noErr { NSLog("Spotlite shortcut error %d", result) }
     } else if !active || searching, let key = hotKey {
         UnregisterEventHotKey(key)
         hotKey = nil
@@ -24,7 +24,7 @@ func finderResult(_ source: String) throws -> NSAppleEventDescriptor {
     var error: NSDictionary?
     let result = NSAppleScript(source: source)?.executeAndReturnError(&error)
     if let error = error {
-        throw NSError(domain: "SpotLite", code: 1, userInfo: [
+        throw NSError(domain: "Spotlite", code: 1, userInfo: [
             NSLocalizedDescriptionKey: error["NSAppleScriptErrorMessage"] as? String ?? "无法连接访达"
         ])
     }
@@ -362,7 +362,7 @@ final class SearchPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate, NS
                 reservation = (original, actual)
                 anchor = actual
             }
-        } catch { NSLog("SpotLite could not reserve space: %@", error.localizedDescription) }
+        } catch { NSLog("Spotlite could not reserve space: %@", error.localizedDescription) }
     }
 
     private var trackingDrag = false
@@ -516,7 +516,7 @@ final class SearchPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate, NS
         } else {
             complete(Result {
                 guard try finder("tell application \"Finder\" to get id of front Finder window as text") == String(id) else {
-                    throw NSError(domain: "SpotLite", code: 2, userInfo: [NSLocalizedDescriptionKey: "窗口已切换，请重新按 ⌘F"])
+                    throw NSError(domain: "Spotlite", code: 2, userInfo: [NSLocalizedDescriptionKey: "窗口已切换，请重新按 ⌘F"])
                 }
                 return try windowMatches(query)
             })
