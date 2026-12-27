@@ -2,7 +2,7 @@
 
 Ever searched for a file you can see right in front of you, only for Finder to come up empty? We built Spotlite after repeated Spotlight index rebuilds still missed files on an external drive. Press ⌘F in Finder to search filenames directly in the current folder, without relying on Spotlight’s index.
 
-在访达里按 ⌘F，输入文件名片段并回车。普通目录搜索当前层的可见文件，“最近使用”按访达当前列表搜索。结果面板随窗口移动和缩放，支持定位和打开文件。按 Esc 关闭面板。
+在访达里按 ⌘F，输入名称或路径片段并回车。普通目录递归搜索文件和文件夹，包括隐藏项，跳过应用等包的内部内容。回车时优先打开已有路径，支持绝对路径、`~/` 和相对当前目录的路径（如 `资料/报告.pdf`）。单层文件夹名加上 `/` 即可直接前往。路径不存在时继续按路径片段搜索，“最近使用” 按访达当前列表搜索。结果面板随窗口移动和缩放，支持定位和打开文件或文件夹。按 Esc 关闭面板。
 
 ## 安装
 

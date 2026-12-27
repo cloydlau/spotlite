@@ -170,14 +170,19 @@ final class SearchPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate, NS
     let dismissButton = CloseButton()
     let scopeIcon = NSImageView()
     let lensIcon = NSImageView()
-    var revision = 0
+    var searchOperation: BlockOperation?
+    var revision = 0 {
+        didSet { searchOperation?.cancel() }
+    }
     var extra: CGFloat = 0
     var tracker: Timer?
     override var canBecomeKey: Bool { true }
 
     init() {
         super.init(contentRect: NSRect(x: 0, y: 0, width: 650, height: 98),
-                   styleMask: [.borderless], backing: .buffered, defer: false)
+                   styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
+        becomesKeyOnlyIfNeeded = false
+        initialFirstResponder = field
         isReleasedWhenClosed = false
         hidesOnDeactivate = false
         delegate = self
@@ -218,7 +223,7 @@ final class SearchPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate, NS
         field.isBezeled = false
         field.drawsBackground = false
         field.font = .systemFont(ofSize: 20)
-        field.placeholderString = "搜索文件名"
+        field.placeholderString = "搜索名称或输入路径前往"
         field.focusRingType = .none
         field.delegate = self
         let lens = lensIcon
@@ -305,15 +310,17 @@ final class SearchPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate, NS
         let start = scopeWidth + 52
         scopeIcon.frame = NSRect(x: 43, y: h-41, width: 22, height: 22)
         scope.frame = NSRect(x: 71, y: h-42, width: scopeWidth-71, height: 22)
-        status.isHidden = compact
-        status.frame = NSRect(x:w-122,y:h-40,width:108,height:18)
+        let statusWidth = compact || status.stringValue.isEmpty ? 0 : min(108, ceil(status.fittingSize.width))
+        status.isHidden = statusWidth == 0
+        status.frame = NSRect(x: w - 14 - statusWidth, y: h-40, width: statusWidth, height: 18)
+        let clearX = status.isHidden ? w - 36 : status.frame.minX - 32
         dismissButton.frame = NSRect(x:6,y:h-45,width:30,height:30)
         field.font = .systemFont(ofSize: compact ? 15 : 18)
         lensIcon.frame = NSRect(x:start-29,y:h-40,width:20,height:20)
         let lineHeight = ceil(field.fittingSize.height)
         field.frame = NSRect(x: start, y: (lensIcon.frame.midY - lineHeight / 2).rounded(),
-                             width: max(20, w - start - (compact ? 46 : 156)), height: lineHeight)
-        clearButton.frame = NSRect(x:w-(compact ? 40 : 152),y:h-44,width:28,height:28)
+                             width: max(20, clearX - start - 4), height: lineHeight)
+        clearButton.frame = NSRect(x:clearX,y:h-44,width:28,height:28)
         divider.frame = NSRect(x:12,y:h-60,width:w-24,height:1)
         scroll.frame = NSRect(x:6,y:0,width:w-12,height:h-60)
         table.sizeLastColumnToFit()
@@ -445,16 +452,18 @@ final class SearchPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate, NS
         scope.toolTip = directory?.path ?? scope.stringValue
         field.stringValue = ""
         reset()
-        app.unhide(nil)
-        app.activate(ignoringOtherApps: true)
-        makeKeyAndOrderFront(nil)
-        makeFirstResponder(field)
-        field.selectText(nil)
+        showAndFocus()
         let timer = Timer(timeInterval: 1.0 / 30, repeats: true) { [weak self] _ in
             self?.follow()
         }
         tracker = timer
         RunLoop.main.add(timer, forMode: .common)
+    }
+
+    func showAndFocus() {
+        makeKeyAndOrderFront(nil)
+        makeFirstResponder(field)
+        field.selectText(nil)
     }
 
     func reset() {
@@ -490,13 +499,24 @@ final class SearchPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate, NS
         let token = revision
         clearButton.isHidden = false
         status.stringValue = "正在搜索…"
+        layoutPanel()
         let folder = directory
+        if let target = goToTarget(query, in: folder) {
+            if NSWorkspace.shared.open(target) {
+                close()
+            } else {
+                status.stringValue = "无法打开此项"
+            layoutPanel()
+                layoutPanel()
+            }
+            return
+        }
         let id = sourceID
         let complete: (Result<[URL], Error>) -> Void = { [weak self] outcome in
             guard let self, token == self.revision else { return }
             do {
                 self.files = try outcome.get()
-                self.status.stringValue = self.files.isEmpty ? "没有匹配文件" : "找到 \(self.files.count) 个文件"
+                self.status.stringValue = self.files.isEmpty ? "没有匹配项" : "找到 \(self.files.count) 项"
                 self.extra = CGFloat(min(8,self.files.count)) * 54 + (self.files.isEmpty ? 0 : 10)
                 self.scroll.isHidden = self.files.isEmpty
                 self.divider.isHidden = self.files.isEmpty
@@ -506,13 +526,18 @@ final class SearchPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate, NS
             } catch {
                 self.status.stringValue = error.localizedDescription
                 self.status.toolTip = error.localizedDescription
+                self.layoutPanel()
             }
         }
         if let folder {
-            DispatchQueue.global(qos: .userInitiated).async {
-                let outcome = Result { try folderMatches(folder, query) }
+            let operation = BlockOperation()
+            operation.addExecutionBlock { [weak operation] in
+                guard let operation else { return }
+                let outcome = Result { try folderMatches(folder, query) { operation.isCancelled } }
                 DispatchQueue.main.async { complete(outcome) }
             }
+            searchOperation = operation
+            DispatchQueue.global(qos: .userInitiated).async { operation.start() }
         } else {
             complete(Result {
                 guard try finder("tell application \"Finder\" to get id of front Finder window as text") == String(id) else {
@@ -556,13 +581,15 @@ final class SearchPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate, NS
         guard files.indices.contains(sender.tag) else { return }
         let url = files[sender.tag]
         guard FileManager.default.fileExists(atPath: url.path) else {
-            status.stringValue = "文件已移动或无法访问"
+            status.stringValue = "项目已移动或无法访问"
+            layoutPanel()
             return
         }
         if sender.identifier?.rawValue == "reveal" {
             NSWorkspace.shared.activateFileViewerSelecting([url])
         } else if !NSWorkspace.shared.open(url) {
-            status.stringValue = "无法打开文件"
+            status.stringValue = "无法打开此项"
+            layoutPanel()
         }
     }
 }
@@ -662,7 +689,7 @@ func searchFolder() {
         panel.scope.stringValue = "无法读取访达窗口"
         panel.status.stringValue = error.localizedDescription
         panel.status.toolTip = error.localizedDescription
-        panel.makeKeyAndOrderFront(nil)
+        panel.showAndFocus()
     }
 }
 
