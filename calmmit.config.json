@@ -80,6 +80,7 @@
     "activity": [
       {
         "kind": "mac-app",
+        "launchAgent": "local.spotlite",
         "executable": "~/Applications/Spotlite.app/Contents/MacOS/Spotlite"
       }
     ]
